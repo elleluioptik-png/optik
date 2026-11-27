@@ -1131,6 +1131,7 @@ function renderCmds(){
       +'<div style="font-size:10.5px;color:'+(ret?'var(--red)':urg?'var(--amber)':'var(--txt2)')+';font-weight:'+(ret||urg?600:400)+';">'+fmt(cmd.dlp)+(ret?'<br><span style="font-size:9px;">'+Math.abs(j)+'j retard</span>':(urg?'<br><span style="font-size:9px;">J-'+j+'</span>':''))+'</div>'
       +'<div style="display:flex;gap:3px;flex-wrap:wrap;">'
         +'<button class="btn bxs no-print" style="background:#e0f2fe;color:#0c4a6e;" onclick="openBon('+cmd.id+')">📄 Bon</button>'
+        +'<button class="btn bxs no-print" style="background:#fef3c7;color:#92400e;" onclick="ficheLabo('+cmd.id+')">🔬 Labo</button>'
         +(can?'<button class="btn ba bxs no-print" onclick="editCmd('+cmd.id+')">✏️</button>':'')
         +(can&&nx?'<button class="btn bt bxs no-print" onclick="nxtStatut('+cmd.id+')">→ '+nx+'</button>':'')
         +'<button class="btn bxs no-print" style="background:#ede9fe;color:#6d28d9;" onclick="openAlerte('+cmd.id+')">🔔</button>'
@@ -1144,6 +1145,200 @@ function delCmd(id){
   const c=S.commandes.find(x=>x.id===id);const cl=gc(c?.cid);
   if(!confirm('Supprimer commande #'+id+(cl?' de '+cl.nom+' '+cl.prenom:'')+' ?'))return;
   S.commandes=S.commandes.filter(x=>x.id!==id);save();renderCmds();showToast('Commande #'+id+' supprimée','err');
+}
+
+// ════════════════════════════════════════════════════
+// FICHE LABORATOIRE
+// ════════════════════════════════════════════════════
+function ficheLabo(cmdId){
+  const cmd=S.commandes.find(c=>c.id===cmdId);if(!cmd)return;
+  const cl=gc(cmd.cid);const cfg=getCfg();
+  const COL=cfg.col||'#04747c';
+  const num=numBon(cmd.id);
+  const nomCl=cl?cl.nom+' '+cl.prenom:'—';
+  const telCl=cl?.tel||'';
+  // Prescription formatée
+  const fv=v=>v?v:'—';
+  // Statut couleur
+  const stCol={'En attente':'#f59e0b','Commandé':'#3b82f6','Reçu':'#06b6d4','Monté':'#8b5cf6','Prêt':'#10b981','Livré':'#059669'}[cmd.statut]||'#9ca3af';
+
+  const logoHtml=cfg.logo?'<img src="'+cfg.logo+'" style="height:52px;object-fit:contain;border-radius:4px;">':'<div style="font-size:22px;font-weight:800;color:'+COL+';">'+esc(cfg.nom||'OPTIQUE')+'</div>';
+
+  const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+<title>Fiche Labo — ${num}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#1a1a2e;background:#fff;padding:18px 22px;}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:8px;background:${COL};color:#fff;margin-bottom:14px;}
+.hd-left{display:flex;align-items:center;gap:14px;}
+.hd-right{text-align:right;}
+.hd-right .num{font-size:18px;font-weight:800;letter-spacing:.5px;}
+.hd-right .sub{font-size:10px;opacity:.85;margin-top:2px;}
+.badge-st{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700;background:${stCol}22;color:${stCol};border:1px solid ${stCol}55;margin-top:5px;}
+.section{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin-bottom:11px;}
+.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:${COL};border-bottom:1.5px solid ${COL}33;padding-bottom:5px;margin-bottom:9px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;}
+.oeil{border-radius:7px;padding:10px 12px;position:relative;}
+.oeil.od{background:#eff6ff;border:1.5px solid #bfdbfe;}
+.oeil.og{background:#f0fdf4;border:1.5px solid #bbf7d0;}
+.oeil-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;}
+.oeil.od .oeil-label{color:#1d4ed8;}
+.oeil.og .oeil-label{color:#15803d;}
+.row-rx{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.cell{text-align:center;}
+.cell-lbl{font-size:9px;color:#6b7280;font-weight:600;text-transform:uppercase;margin-bottom:2px;}
+.cell-val{font-size:14px;font-weight:700;color:#1a1a2e;}
+.info-row{display:flex;align-items:center;gap:5px;margin-bottom:4px;font-size:11px;}
+.info-row .lbl{color:#6b7280;width:110px;flex-shrink:0;font-size:10.5px;}
+.info-row .val{font-weight:600;color:#1a1a2e;}
+.verre-box{border-radius:7px;padding:9px 11px;}
+.verre-box.vd{background:#eff6ff;border:1.5px solid #bfdbfe;}
+.verre-box.vg{background:#f0fdf4;border:1.5px solid #bbf7d0;}
+.verre-title{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.verre-box.vd .verre-title{color:#1d4ed8;}
+.verre-box.vg .verre-title{color:#15803d;}
+.verre-name{font-size:11.5px;font-weight:700;margin-bottom:3px;}
+.verre-detail{font-size:10px;color:#4b5563;}
+.monture-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+.mnt-cell{text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:5px;padding:6px 4px;}
+.mnt-lbl{font-size:9px;color:#6b7280;font-weight:600;text-transform:uppercase;margin-bottom:2px;}
+.mnt-val{font-size:13px;font-weight:700;color:#1a1a2e;}
+.mesures-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.mes-box{background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:8px 6px;text-align:center;}
+.mes-lbl{font-size:9px;color:#6b7280;font-weight:600;text-transform:uppercase;margin-bottom:3px;}
+.mes-val{font-size:16px;font-weight:800;color:${COL};}
+.mes-unit{font-size:9px;color:#9ca3af;}
+.cs-box{background:#fefce8;border:1.5px solid #fde68a;border-radius:6px;padding:9px 12px;font-size:11.5px;color:#78350f;}
+.sign-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px;}
+.sign-box{border-top:1.5px solid #d1d5db;padding-top:7px;text-align:center;font-size:10px;color:#6b7280;}
+.footer{margin-top:12px;text-align:center;font-size:9.5px;color:#9ca3af;border-top:1px solid #f1f5f9;padding-top:8px;}
+.chip{display:inline-block;background:${COL}15;color:${COL};border:1px solid ${COL}33;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:600;}
+@media print{body{padding:10px 14px;}button{display:none;}}
+</style></head><body>
+
+<!-- EN-TÊTE -->
+<div class="hd">
+  <div class="hd-left">
+    ${logoHtml}
+    <div>
+      <div style="font-size:11px;opacity:.85;">${esc(cfg.adr||'')} &nbsp;|&nbsp; ${esc(cfg.tel||'')}</div>
+      <div style="font-size:10px;opacity:.7;margin-top:2px;">Date : ${fmt(new Date().toISOString().slice(0,10))} &nbsp;|&nbsp; Opticien : ${esc(cmd.opi||'—')}</div>
+    </div>
+  </div>
+  <div class="hd-right">
+    <div class="num">🔬 FICHE LABORATOIRE</div>
+    <div class="sub">${num} &nbsp;·&nbsp; Montage prévu : ${fmt(cmd.dlp)||'—'}</div>
+    <div><span class="badge-st">${esc(cmd.statut)}</span></div>
+  </div>
+</div>
+
+<!-- CLIENT -->
+<div class="section">
+  <div class="section-title">👤 Client</div>
+  <div class="grid2">
+    <div>
+      <div class="info-row"><span class="lbl">Nom :</span><span class="val">${esc(nomCl)}</span></div>
+      <div class="info-row"><span class="lbl">Téléphone :</span><span class="val">${esc(telCl)||'—'}</span></div>
+    </div>
+    <div>
+      <div class="info-row"><span class="lbl">Date commande :</span><span class="val">${fmt(cmd.dc)||'—'}</span></div>
+      <div class="info-row"><span class="lbl">Fournisseur :</span><span class="val">${esc(cmd.fid||'—')}</span></div>
+      ${cmd.fac?'<div class="info-row"><span class="lbl">N° Facture :</span><span class="val chip">'+esc(cmd.fac)+'</span></div>':''}
+    </div>
+  </div>
+</div>
+
+<!-- PRESCRIPTION -->
+<div class="section">
+  <div class="section-title">👁 Prescription</div>
+  <div class="grid2" style="gap:10px;">
+    <div class="oeil od">
+      <div class="oeil-label">🔵 Œil Droit (OD)</div>
+      <div class="row-rx">
+        <div class="cell"><div class="cell-lbl">SPH</div><div class="cell-val">${fv(cmd.sd)}</div></div>
+        <div class="cell"><div class="cell-lbl">CYL</div><div class="cell-val">${fv(cmd.cd)}</div></div>
+        <div class="cell"><div class="cell-lbl">AXE</div><div class="cell-val">${fv(cmd.ad)}</div></div>
+        <div class="cell"><div class="cell-lbl">ADD</div><div class="cell-val">${fv(cmd.xd)}</div></div>
+        <div class="cell"><div class="cell-lbl">DP</div><div class="cell-val">${fv(cmd.epd)}</div></div>
+      </div>
+    </div>
+    <div class="oeil og">
+      <div class="oeil-label">🟢 Œil Gauche (OG)</div>
+      <div class="row-rx">
+        <div class="cell"><div class="cell-lbl">SPH</div><div class="cell-val">${fv(cmd.sg)}</div></div>
+        <div class="cell"><div class="cell-lbl">CYL</div><div class="cell-val">${fv(cmd.cg)}</div></div>
+        <div class="cell"><div class="cell-lbl">AXE</div><div class="cell-val">${fv(cmd.ag)}</div></div>
+        <div class="cell"><div class="cell-lbl">ADD</div><div class="cell-val">${fv(cmd.xg)}</div></div>
+        <div class="cell"><div class="cell-lbl">DP</div><div class="cell-val">${fv(cmd.epg)}</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VERRES -->
+<div class="section">
+  <div class="section-title">🔭 Verres</div>
+  <div class="grid2" style="gap:10px;">
+    <div class="verre-box vd">
+      <div class="verre-title">🔵 Verre Droit</div>
+      <div class="verre-name">${esc(cmd.vd||'—')}</div>
+      <div class="verre-detail">Traitement : <strong>${esc(cmd.trd||'—')}</strong></div>
+      <div class="verre-detail">Diamètre : <strong>${esc(cmd.dd||'—')}</strong></div>
+      <div class="verre-detail">Fournisseur : <strong>${esc(cmd.fvd||cmd.fid||'—')}</strong></div>
+    </div>
+    <div class="verre-box vg">
+      <div class="verre-title">🟢 Verre Gauche</div>
+      <div class="verre-name">${esc(cmd.vg||'—')}</div>
+      <div class="verre-detail">Traitement : <strong>${esc(cmd.trg||'—')}</strong></div>
+      <div class="verre-detail">Diamètre : <strong>${esc(cmd.dg||'—')}</strong></div>
+      <div class="verre-detail">Fournisseur : <strong>${esc(cmd.fvg||cmd.fid||'—')}</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- MONTURE + MESURES -->
+<div class="grid2" style="gap:11px;margin-bottom:11px;">
+  <div class="section" style="margin-bottom:0;">
+    <div class="section-title">🕶 Monture</div>
+    <div class="info-row"><span class="lbl">Marque / Modèle :</span><span class="val">${esc(cmd.mm||'—')}</span></div>
+    <div class="info-row"><span class="lbl">Type :</span><span class="val">${esc(cmd.tm||'—')}</span></div>
+    <div class="monture-grid" style="margin-top:8px;">
+      <div class="mnt-cell"><div class="mnt-lbl">Calibre</div><div class="mnt-val">${fv(cmd.lm)}</div></div>
+      <div class="mnt-cell"><div class="mnt-lbl">Hauteur</div><div class="mnt-val">${fv(cmd.hm)}</div></div>
+      <div class="mnt-cell"><div class="mnt-lbl">Pont</div><div class="mnt-val">${fv(cmd.nm)}</div></div>
+    </div>
+    ${cmd.sz?'<div class="info-row" style="margin-top:7px;"><span class="lbl">Taille :</span><span class="val chip">'+esc(cmd.sz)+'</span></div>':''}
+  </div>
+  <div class="section" style="margin-bottom:0;">
+    <div class="section-title">📐 Mesures de montage</div>
+    <div class="mesures-grid">
+      <div class="mes-box"><div class="mes-lbl">EP OD</div><div class="mes-val">${fv(cmd.epd)}</div><div class="mes-unit">mm</div></div>
+      <div class="mes-box"><div class="mes-lbl">EP OG</div><div class="mes-val">${fv(cmd.epg)}</div><div class="mes-unit">mm</div></div>
+      <div class="mes-box"><div class="mes-lbl">HM OD</div><div class="mes-val">${fv(cmd.hmd)}</div><div class="mes-unit">mm</div></div>
+      <div class="mes-box"><div class="mes-lbl">HM OG</div><div class="mes-val">${fv(cmd.hmg)}</div><div class="mes-unit">mm</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONSIGNES SPÉCIALES -->
+${cmd.cs?'<div class="section"><div class="section-title">⚠️ Consignes spéciales</div><div class="cs-box">'+esc(cmd.cs)+'</div></div>':''}
+
+<!-- SIGNATURES -->
+<div class="sign-row">
+  <div class="sign-box">Reçu par le monteur<br><br><br></div>
+  <div class="sign-box">Contrôle qualité<br><br><br></div>
+  <div class="sign-box">Validé par l'opticien<br><br><br></div>
+</div>
+
+<div class="footer">${esc(cfg.nom||'Cabinet')} &nbsp;—&nbsp; ${esc(cfg.adr||'')} &nbsp;—&nbsp; ${esc(cfg.tel||'')} &nbsp;|&nbsp; Fiche générée le ${new Date().toLocaleDateString('fr-FR')}</div>
+
+<script>window.onload=()=>window.print();<\/script>
+</body></html>`;
+
+  const w=window.open('','_blank','width=820,height=1100');
+  if(!w){showToast('Autorisez les popups pour imprimer la fiche','err');return;}
+  w.document.write(html);w.document.close();
 }
 
 // ════════════════════════════════════════════════════
