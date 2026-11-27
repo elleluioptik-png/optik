@@ -703,6 +703,7 @@ input,select,textarea,button{font-family:inherit;outline:none;}
         <div style="grid-column:1/-1;"><label class="fl">Email *</label><input class="fi" id="fe" type="email"></div>
         <div><label class="fl">Délai livraison (j)</label><input class="fi" id="fd" type="number" value="7"></div>
         <div><label class="fl">Spécialité</label><input class="fi" id="fs2"></div>
+        <div style="grid-column:1/-1;"><label class="fl">🌐 URL plateforme de commande</label><input class="fi" id="four-url" type="url" placeholder="https://..."></div>
       </div>
     </div>
     <div class="mf"><button class="btn bg" onclick="closeM('four')">Annuler</button><button class="btn bt" id="four-save" onclick="saveFour()">✓ Ajouter</button></div>
@@ -883,7 +884,7 @@ function defState(){
       {id:3,nom:'ESSILOR CI',contact:'Rep CI',tel:'0700334455',email:'ci@essilor.com',delai:10,spec:'Varilux Crizal'},
       {id:4,nom:'NIKON OPTICAL',contact:'Dist CI',tel:'0700445566',email:'nikon@optique.ci',delai:8,spec:'Progressifs premium'},
       {id:5,nom:'HOYA CI',contact:'Agence CI',tel:'0700556677',email:'hoya@optique.ci',delai:7,spec:'Haute index'},
-      {id:6,nom:'ZEISS CI',contact:'Bureau CI',tel:'0700667788',email:'zeiss@optique.ci',delai:12,spec:'Premium sport'}
+      {id:6,nom:'ZEISS CI',contact:'Bureau CI',tel:'0700667788',email:'zeiss@optique.ci',delai:12,spec:'Premium sport',url:'https://www.zeiss.com/vision-care/fr/professional/digital-tools/visustore.html'}
     ],
     commandes:[
       {id:1,cid:4,fid:'PALM OPTIQUE',statut:'Commandé',dc:doff(-8),dlp:doff(-1),bl:'',dll:'',fac:'FAC-2026-041',opi:'ELO P',sd:'-2.50',cd:'-0.75',ad:'180',xd:'',sg:'-3.00',cg:'-0.50',ag:'175',xg:'',vd:'Unifocal Organique 1.60',trd:'AR Premium + UV + Durcissant',dd:'70 mm',fvd:'PALM OPTIQUE',vg:'Unifocal Organique 1.60',trg:'AR Premium + UV + Durcissant',dg:'70 mm',fvg:'PALM OPTIQUE',mm:'SILHOUETTE A3',tm:'METALIQUE',lm:'52',hm:'38',nm:'16',sz:'52.16.140',epd:'32',epg:'31',hmd:'22',hmg:'22',cs:'Verifier qualite AR'},
@@ -1799,26 +1800,27 @@ function renderFours(){
     const cmds=S.commandes.filter(c=>c.fid===f.nom);
     const rets=cmds.filter(c=>{const j=jrs(c.dlp);return j!==null&&j<0&&c.statut!=='Livré';}).length;
     const acts=cmds.filter(c=>c.statut!=='Livré').length;
-    return '<div class="card" style="padding:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><div style="font-size:18px;">🚚</div><div style="display:flex;gap:3px;">'+(canAdmin()?'<button onclick="editFour('+f.id+')" style="background:var(--teal);color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:10px;cursor:pointer;">✏️</button><button onclick="delFour('+f.id+')" style="background:#fef2f2;color:#991b1b;border:.5px solid #fca5a5;border-radius:4px;padding:3px 6px;font-size:10px;cursor:pointer;">🗑</button>':'')+'</div></div><div style="font-family:Syne,sans-serif;font-weight:700;font-size:11.5px;color:var(--txt);margin-bottom:5px;">'+esc(f.nom)+'</div>'+(f.contact?'<div style="font-size:10.5px;color:var(--txt2);">👤 '+esc(f.contact)+'</div>':'')+(f.tel?'<div style="font-size:10.5px;color:var(--txt2);">📞 '+esc(f.tel)+'</div>':'')+(f.email?'<div style="font-size:10.5px;color:var(--teal);">✉ '+esc(f.email)+'</div>':'<div style="font-size:10.5px;color:#fca5a5;">✉ Email non renseigné</div>')+(f.spec?'<div style="font-size:10.5px;color:var(--txt2);">🔬 '+esc(f.spec)+'</div>':'')+'<div style="font-size:10.5px;color:var(--txt2);margin:5px 0 3px;">Délai : <strong>'+(f.delai||'—')+'j</strong></div><div style="font-size:10.5px;margin-bottom:6px;">Actives : <strong style="color:var(--teal);">'+acts+'</strong> &middot; Total : <strong>'+cmds.length+'</strong></div>'+(rets>0?'<div style="background:#fef2f2;color:#991b1b;padding:3px 7px;border-radius:4px;font-size:9.5px;font-weight:600;">'+rets+' retard(s)</div>':'')+'</div>';
+    const urlBtn=f.url?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;background:var(--teal);color:#fff;text-decoration:none;border-radius:5px;padding:4px 9px;font-size:10px;font-weight:600;margin-top:7px;">🌐 Commander en ligne</a>':'';
+    return '<div class="card" style="padding:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><div style="font-size:18px;">🚚</div><div style="display:flex;gap:3px;">'+(canAdmin()?'<button onclick="editFour('+f.id+')" style="background:var(--teal);color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:10px;cursor:pointer;">✏️</button><button onclick="delFour('+f.id+')" style="background:#fef2f2;color:#991b1b;border:.5px solid #fca5a5;border-radius:4px;padding:3px 6px;font-size:10px;cursor:pointer;">🗑</button>':'')+'</div></div><div style="font-family:Syne,sans-serif;font-weight:700;font-size:11.5px;color:var(--txt);margin-bottom:5px;">'+esc(f.nom)+'</div>'+(f.contact?'<div style="font-size:10.5px;color:var(--txt2);">👤 '+esc(f.contact)+'</div>':'')+(f.tel?'<div style="font-size:10.5px;color:var(--txt2);">📞 '+esc(f.tel)+'</div>':'')+(f.email?'<div style="font-size:10.5px;color:var(--teal);">✉ '+esc(f.email)+'</div>':'<div style="font-size:10.5px;color:#fca5a5;">✉ Email non renseigné</div>')+(f.spec?'<div style="font-size:10.5px;color:var(--txt2);">🔬 '+esc(f.spec)+'</div>':'')+'<div style="font-size:10.5px;color:var(--txt2);margin:5px 0 3px;">Délai : <strong>'+(f.delai||'—')+'j</strong></div><div style="font-size:10.5px;margin-bottom:6px;">Actives : <strong style="color:var(--teal);">'+acts+'</strong> &middot; Total : <strong>'+cmds.length+'</strong></div>'+(rets>0?'<div style="background:#fef2f2;color:#991b1b;padding:3px 7px;border-radius:4px;font-size:9.5px;font-weight:600;">'+rets+' retard(s)</div>':'')+urlBtn+'</div>';
   }).join('');
 }
 function openNewFour(){
   if(!canAdmin()){showToast('Permission insuffisante','err');return;}
   _fId=null;g('four-mt').textContent='🚚 Nouveau fournisseur';g('four-mh').style.background='linear-gradient(135deg,var(--teal),#059669)';
   g('four-save').textContent='✓ Ajouter';
-  ['fn','fc','ft','fe','fs2'].forEach(id=>g(id).value='');g('fd').value='7';
+  ['fn','fc','ft','fe','fs2','four-url'].forEach(id=>g(id).value='');g('fd').value='7';
   g('m-four').style.display='flex';
 }
 function editFour(id){
   if(!canAdmin())return;_fId=id;const f=S.fournisseurs.find(x=>x.id===id);if(!f)return;
   g('four-mt').textContent='Modifier fournisseur';g('four-mh').style.background='linear-gradient(135deg,#f59e0b,#ef4444)';
   g('four-save').textContent='Enregistrer';
-  g('fn').value=f.nom||'';g('fc').value=f.contact||'';g('ft').value=f.tel||'';g('fe').value=f.email||'';g('fd').value=f.delai||7;g('fs2').value=f.spec||'';
+  g('fn').value=f.nom||'';g('fc').value=f.contact||'';g('ft').value=f.tel||'';g('fe').value=f.email||'';g('fd').value=f.delai||7;g('fs2').value=f.spec||'';g('four-url').value=f.url||'';
   g('m-four').style.display='flex';
 }
 function saveFour(){
   const nom=gv('fn');if(!nom){showToast('Nom obligatoire','err');return;}
-  const data={nom,contact:gv('fc'),tel:gv('ft'),email:gv('fe'),delai:parseInt(gv('fd'))||7,spec:gv('fs2')};
+  const data={nom,contact:gv('fc'),tel:gv('ft'),email:gv('fe'),delai:parseInt(gv('fd'))||7,spec:gv('fs2'),url:gv('four-url').trim()};
   if(_fId){
     const old=S.fournisseurs.find(f=>f.id===_fId)?.nom;
     S.fournisseurs=S.fournisseurs.map(f=>f.id===_fId?{...f,...data}:f);
